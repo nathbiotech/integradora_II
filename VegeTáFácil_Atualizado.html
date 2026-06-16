@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VegeTáFácil</title>
+<style>
+:root {
+  --primary: #2e7d32;
+  --primary-hover: #1b5e20;
+  --secondary: #388e3c;
+  --bg: #f4f7f4;
+  --card-bg: #ffffff;
+  --text: #2a2a2a;
+  --text-muted: #666;
+  --accent: #1565c0;
+  --macro-bg: #f1f8e9;
+  --micro-bg: #e3f2fd;
+  --border: #dde5dd;
+  --input-border: #c5d0c5;
+  --error: #c62828;
+  --error-bg: #ffebee;
+  --warning: #e65100;
+  --warning-bg: #fff3e0;
+  --success-bg: #f1f8e9;
+  --tooltip-bg: #263238;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  --radius: 10px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Verdana','DejaVu Sans',sans-serif;line-height:1.6;padding:16px;background:var(--bg);color:var(--text);display:flex;justify-content:center;transition:background .25s,color .25s;}
+.container{width:100%;max-width:700px;}
+
+/* HEADER */
+.site-header{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;position:relative;}
+h1{color:var(--primary);text-align:center;font-size:2em;margin:0;}
+
+.dark-toggle:hover{background:var(--border);}
+p.subtitle{text-align:center;color:var(--text-muted);margin-bottom:24px;font-size:0.9em;}
+
+/* NAV TABS */
+.nav-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;background:var(--card-bg);padding:8px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);}
+.nav-tab{flex:1;min-width:100px;padding:9px 6px;border:none;background:transparent;color:var(--text-muted);border-radius:7px;cursor:pointer;font-size:0.78em;font-weight:700;transition:all .2s;text-align:center;}
+.nav-tab:hover{background:var(--macro-bg);color:var(--primary);}
+.nav-tab.active{background:var(--primary);color:#fff;}
+
+/* PANELS */
+.panel{display:none;}
+.panel.active{display:block;}
+
+section{background:var(--card-bg);padding:24px;margin-bottom:28px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);}
+h2{color:var(--secondary);margin-bottom:18px;font-size:1.15em;border-bottom:1px solid var(--border);padding-bottom:10px;display:flex;align-items:center;gap:8px;}
+h2 .formula-toggle{font-size:0.72em;background:var(--micro-bg);color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:2px 7px;cursor:pointer;font-weight:normal;margin-left:auto;}
+.formula-box{background:var(--micro-bg);border:1px solid var(--accent);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:0.88em;color:var(--accent);display:none;}
+.formula-box.show{display:block;}
+.formula-box .eq{font-family:monospace;font-size:1.05em;font-weight:bold;display:block;margin-bottom:4px;}
+.formula-box .eq-fill{color:var(--primary);font-weight:bold;}
+
+.stack{display:flex;flex-direction:column;gap:16px;margin-bottom:18px;}
+.input-group{display:flex;flex-direction:column;}
+label{font-size:0.82em;font-weight:700;color:var(--text-muted);margin-bottom:5px;display:flex;align-items:center;gap:4px;}
+
+/* TOOLTIP */
+.tip{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.7em;cursor:pointer;position:relative;font-weight:bold;font-style:normal;flex-shrink:0;}
+.tip .tiptext{visibility:hidden;opacity:0;width:240px;background:var(--tooltip-bg);color:[data-theme="dark"] ? var(--bg) : #fff;border-radius:8px;padding:8px 12px;position:absolute;left:22px;top:50%;transform:translateY(-50%);z-index:100;font-size:0.8em;line-height:1.4;font-weight:normal;pointer-events:none;transition:opacity .2s;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+.tip:hover .tiptext,.tip:focus .tiptext{visibility:visible;opacity:1;}
+
+input,select{padding:12px;border:1.5px solid var(--input-border);border-radius:8px;font-size:15px;width:100%;background:var(--card-bg);color:var(--text);transition:border-color .2s,box-shadow .2s;}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(46,125,50,.15);}
+input.error{border-color:var(--error);background:var(--error-bg);}
+.error-msg{color:var(--error);font-size:0.78em;margin-top:4px;display:none;}
+.error-msg.show{display:block;}
+
+.unit-row{display:flex;gap:6px;align-items:center;}
+.unit-row input{flex:2;}
+.unit-row select{flex:1;min-width:75px;}
+.button-group{display:flex;gap:10px;margin-top:4px;}
+.button-group button{flex:1;}
+button{background:var(--primary);color:#fff;padding:13px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;font-size:0.9em;transition:background .2s,transform .1s;}
+button:hover{background:var(--primary-hover);}
+button:active{transform:scale(0.98);}
+button.secondary{background:var(--card-bg);color:var(--text-muted);border:1.5px solid var(--border);}
+button.secondary:hover{background:var(--bg);}
+
+.result{background:var(--success-bg);padding:16px;margin-top:16px;border-radius:8px;border:1px solid var(--border);}
+.result strong{color:var(--primary);}
+.sci-not{color:var(--accent);font-family:monospace;display:block;margin-top:4px;font-weight:bold;font-size:0.92em;}
+.unit-info{font-size:0.82em;color:var(--text-muted);margin-top:8px;font-style:italic;}
+table{width:100%;border-collapse:collapse;}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);font-size:0.9em;}
+.header-macro{background:var(--macro-bg);color:#2e7d32;font-weight:bold;}
+.header-micro{background:var(--micro-bg);color:#0d47a1;font-weight:bold;}
+[data-theme="dark"] .header-macro{color:#a5d6a7;}
+[data-theme="dark"] .header-micro{color:#90caf9;}
+
+/* MEIOS PRÉ-CONFIGURADOS */
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:16px;}
+.preset-btn{background:var(--macro-bg);color:var(--primary);border:1.5px solid var(--primary);border-radius:8px;padding:8px 6px;font-size:0.8em;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;}
+.preset-btn:hover{background:var(--primary);color:#fff;}
+.preset-btn.selected{background:var(--primary);color:#fff;}
+.preset-info{font-size:0.8em;color:var(--text-muted);margin-bottom:10px;padding:8px 12px;background:var(--bg);border-radius:6px;border-left:3px solid var(--primary);}
+
+/* GLOSSÁRIO */
+.glossario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:500px){.glossario-grid{grid-template-columns:1fr;}}
+.gloss-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.gloss-term{font-weight:700;color:var(--primary);font-size:0.9em;}
+.gloss-def{font-size:0.82em;color:var(--text-muted);margin-top:4px;line-height:1.4;}
+
+/* OSMO */
+.osmo-ion-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.osmo-ion-row{display:grid;grid-template-columns:1fr 80px 70px 60px auto;gap:6px;align-items:center;}
+.osmo-ion-row input{padding:9px;}
+.remove-ion{background:var(--error-bg);color:var(--error);border:none;border-radius:6px;width:32px;height:36px;font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.add-ion{background:var(--micro-bg);color:var(--accent);border:1.5px solid var(--accent);border-radius:8px;padding:8px;font-size:0.85em;font-weight:700;cursor:pointer;width:100%;margin-bottom:10px;}
+
+/* pH */
+.ph-bar-wrap{margin-top:12px;}
+.ph-bar{height:18px;border-radius:10px;background:linear-gradient(to right,#ff0000,#ff8c00,#ffd700,#9acd32,#008000,#4169e1,#8b008b);position:relative;}
+.ph-marker{position:absolute;top:-6px;width:3px;height:30px;background:#222;border-radius:2px;transform:translateX(-50%);transition:left .4s;}
+[data-theme="dark"] .ph-marker{background:#fff;}
+.ph-labels{display:flex;justify-content:space-between;font-size:0.7em;color:var(--text-muted);margin-top:2px;}
+
+/* CURVA DE CALIBRAÇÃO */
+.calib-canvas-wrap{margin-top:16px;background:var(--bg);border-radius:8px;border:1px solid var(--border);padding:12px;display:none;}
+.calib-canvas-wrap canvas{width:100%;height:220px;display:block;}
+.calib-point-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px;}
+.calib-point-row input{padding:9px;}
+
+/* DILUIÇÃO SERIADA */
+.serial-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:0.88em;}
+.serial-table th{background:var(--macro-bg);color:var(--primary);padding:8px 10px;text-align:left;}
+.serial-table td{padding:8px 10px;border-bottom:1px solid var(--border);}
+.serial-table tr:last-child td{border-bottom:none;}
+
+/* GEL */
+.gel-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.gel-result-item{background:var(--bg);border-radius:8px;padding:12px;border:1px solid var(--border);text-align:center;}
+.gel-result-item .val{font-size:1.3em;color:var(--primary);font-weight:700;display:block;}
+.gel-result-item .lbl{font-size:0.78em;color:var(--text-muted);margin-top:2px;display:block;}
+
+@media(max-width:480px){
+  h1{font-size:1.5em;}
+  .nav-tab{font-size:0.7em;padding:7px 4px;}
+  section{padding:16px;}
+  .osmo-ion-row{grid-template-columns:1fr 70px 60px 55px auto;}
+  .gel-result-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="site-header">
+    <h1>VegeTáFácil</h1>
+  </div>
+  <p class="subtitle">Facilitando a tua vida no laboratório!</p>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" onclick="showPanel('meio')"     role="tab">Meio nutritivo</button>
+    <button class="nav-tab"        onclick="showPanel('meiocust')" role="tab">Meio customizado</button>
+    <button class="nav-tab"        onclick="showPanel('estoque')"  role="tab">Preparo de estoque</button>
+    <button class="nav-tab"        onclick="showPanel('diluicao')" role="tab">Diluição</button>
+    <button class="nav-tab"        onclick="showPanel('ph')"       role="tab">pH e tamponamento</button>
+    <button class="nav-tab"        onclick="showPanel('osmo')"     role="tab">Osmolaridade</button>
+    <button class="nav-tab"        onclick="showPanel('conv')"     role="tab">Conversão</button>
+    <button class="nav-tab"        onclick="showPanel('calib')"    role="tab">Curva de calibração</button>
+    <button class="nav-tab"        onclick="showPanel('gel')"      role="tab">Gel de agarose</button>
+    <button class="nav-tab"        onclick="showPanel('serial')"   role="tab">Diluição seriada</button>
+    <button class="nav-tab"        onclick="showPanel('glossario')"role="tab">Glossário</button>
+  </nav>
+
+  <!-- ===== MEIO NUTRITIVO ===== -->
+  <div id="panel-meio" class="panel active">
+    <section>
+      <h2>Meio nutritivo
+        <button class="formula-toggle" onclick="toggleFormula('f-meio')">Fórmula</button>
+      </h2>
+      <div id="f-meio" class="formula-box">
+        <span class="eq">Volume pipetado = (Vpipeta × <span class="eq-fill">V_final</span>) / V_referência</span>
+        <span>Cada solução estoque é preparada em relação ao volume de referência (normalmente 4 L). O volume a pipetar é proporcional ao volume final desejado.</span>
+      </div>
+
+      <p style="font-size:0.85em;color:var(--text-muted);margin-bottom:14px;">Selecione um meio pré-configurado ou use o meio padrão (Arroz/MS simplificado):</p>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div id="presetInfo" class="preset-info" style="display:none;"></div>
+
+      <div class="stack">
+        <div class="input-group">
+          <label>Volume final desejado:
+            <span class="tip" tabindex="0">i<span class="tiptext">Volume total de meio que você quer preparar. Ex: 1 L para um lote padrão.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="volFinalArroz" placeholder="Ex: 1" step="any" value="1" oninput="validarPositivo(this)">
+            <select id="unidadeArroz">
+              <option value="1">L</option>
+              <option value="0.001">mL</option>
+              <option value="0.000001">µL</option>
+            </select>
+          </div>
+          <span class="error-msg" id="err-volMeio">Insira um volume positivo.</span>
+        </div>
+      </div>
+      <div class="button-group">
+        <button onclick="gerarTabelaArroz()">Gerar tabela de pipetagem</button>
+        <button class="secondary" onclick="limparTabelaArroz()">Limpar</button>
+      </div>
+      <div id="containerTabela" style="display:none;">
+        <div class="result">
+          <table><thead><tr><th>Nutriente / Sal</th><th>Pipetar</th></tr></thead>
+          <tbody id="corpoTabelaArroz"></tbody></table>
+          <div id="infoUnidadeTabela" class="unit-info"></div>
+        </div>
+        <div class="button-group" style="margin-top:10px;">
+          <button class="secondary" onclick="exportarTabelaCSV('corpoTabelaArroz','meio_nutritivo')">Exportar CSV</button>
+          <button class="secondary" onclick="exportarTabelaPDF('containerTabela','Tabela de Pipetagem — '+meioAtivo)">Exportar PDF</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== ESTOQUE ===== -->
+  <div id="panel-estoque" class="panel">
+    <section>
+      <h2>Preparo de estoque
+        <button class="formula-toggle" onclick="toggleFormula('f-estoque')">Fórmula</button>
+      </h2>
+      <div id="f-estoque" class="formula-box">
+        <span class="eq">m = C × V × MM</span>
+        <span>m = massa (g) &nbsp;|&nbsp; C = concentração (mol/L) &nbsp;|&nbsp; V = volume (L) &nbsp;|&nbsp; MM = massa molar (g/mol)</span>
+      </div>
+      <div class="stack">
+        <div class="input-group">
+          <label>Concentração (C<sub>est</sub>):
+            <span class="tip" tabindex="0">i<span class="tiptext">Concentração molar desejada para o estoque. Ex: 1 M ou 500 mM.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="massaC" step="any" placeholder="Ex: 1" oninput="validarPositivo(this)">
+            <select id="unidadeConc"><option value="1">M</option><option value="0.001">mM</option></select>
+          </div>
+          <span class="error-msg" id="err-massaC">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Volume (V<sub>est</sub>):
+            <span class="tip" tabindex="0">i<span class="tiptext">Volume da solução estoque que você quer preparar.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="massaV" step="any" placeholder="Ex: 100" oninput="validarPositivo(this)">
+            <select id="unidadeMassa"><option value="1">L</option><option value="0.001">mL</option><option value="0.000001">µL</option></select>
+          </div>
+          <span class="error-msg" id="err-massaV">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Massa molar (g/mol):
+            <span class="tip" tabindex="0">i<span class="tiptext">Encontrada na embalagem do reagente ou na tabela periódica. Ex: NaCl = 58,44 g/mol.</span></span>
+          </label>
+          <input type="number" id="massaMM" step="any" placeholder="Ex: 58,44" oninput="validarPositivo(this)">
+          <span class="error-msg" id="err-massaMM">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Exibir resultado em:</label>
+          <select id="unidadeResMassa">
+            <option value="1">g (gramas)</option>
+            <option value="1000">mg (miligramas)</option>
+            <option value="1000000">µg (microgramas)</option>
+            <option value="1000000000">ng (nanogramas)</option>
+          </select>
+        </div>
+      </div>
+      <div class="button-group">
+        <button onclick="calcularMassa()">Calcular massa</button>
+        <button class="secondary" onclick="limparMassa()">Limpar</button>
+      </div>
+      <div id="resMassa" class="result" style="display:none;"></div>
+    </section>
+  </div>
+
+  <!-- ===== DILUIÇÃO ===== -->
+  <div id="panel-diluicao" class="panel">
+    <section>
+      <h2>Diluição
+        <button class="formula-toggle" onclick="toggleFormula('f-dil')">Fórmula</button>
+      </h2>
+      <div id="f-dil" class="formula-box">
+        <span class="eq">C₁ × V₁ = C₂ × V₂</span>
+        <span>C₁ = conc. estoque &nbsp;|&nbsp; V₁ = volume a pipetar (calculado) &nbsp;|&nbsp; C₂ = conc. final &nbsp;|&nbsp; V₂ = volume final</span>
+        <span id="dil-eq-filled" style="display:none;margin-top:6px;font-weight:bold;color:var(--primary);font-family:monospace;"></span>
+      </div>
+      <div class="stack">
+        <div class="input-group">
+          <label>Concentração em estoque (C₁):
+            <span class="tip" tabindex="0">i<span class="tiptext">Concentração da solução que você tem — o estoque mais concentrado.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="c1" step="any" placeholder="Ex: 1" oninput="validarPositivo(this)">
+            <select id="uC1"><option value="1">M</option><option value="0.001">mM</option></select>
+          </div>
+          <span class="error-msg" id="err-c1">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Concentração final (C₂):
+            <span class="tip" tabindex="0">i<span class="tiptext">Concentração desejada após a diluição. Deve ser menor que C₁.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="c2" step="any" placeholder="Ex: 0,01" oninput="validarPositivo(this)">
+            <select id="uC2"><option value="1">M</option><option value="0.001">mM</option></select>
+          </div>
+          <span class="error-msg" id="err-c2">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Volume final (V₂):
+            <span class="tip" tabindex="0">i<span class="tiptext">Volume total da solução diluída que você quer obter.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="v2" step="any" placeholder="Ex: 100" oninput="validarPositivo(this)">
+            <select id="uV2"><option value="1">L</option><option value="0.001">mL</option><option value="0.000001">µL</option></select>
+          </div>
+          <span class="error-msg" id="err-v2">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Resultado em:</label>
+          <select id="uV1"><option value="1">L</option><option value="0.001">mL</option><option value="0.000001">µL</option></select>
+        </div>
+      </div>
+      <div class="button-group">
+        <button onclick="calcularDiluicao()">Calcular volume da solução estoque</button>
+        <button class="secondary" onclick="limparDiluicao()">Limpar</button>
+      </div>
+      <div id="resDiluicao" class="result" style="display:none;"></div>
+    </section>
+  </div>
+
+  <!-- ===== pH ===== -->
+  <div id="panel-ph" class="panel">
+    <section>
+      <h2>pH e tamponamento
+        <button class="formula-toggle" onclick="toggleFormula('f-ph')">Fórmula</button>
+      </h2>
+      <div id="f-ph" class="formula-box">
+        <span class="eq">pH = pKa + log([A⁻]/[HA]) &nbsp;&nbsp; (Henderson-Hasselbalch)</span>
+        <span>Também: V_ácido/base = (pH_alvo − pH_atual) × fator_correção (estimativa empírica de ajuste).</span>
+      </div>
+
+      <p style="font-size:0.85em;color:var(--text-muted);margin-bottom:14px;">Calcule o pH de um tampão (Henderson-Hasselbalch) ou estime o volume de HCl/NaOH para ajustar o pH de uma solução.</p>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <button id="btnPhTab1" onclick="phTab(1)" style="flex:1;padding:9px;font-size:0.82em;">Tampão (H-H)</button>
+        <button id="btnPhTab2" onclick="phTab(2)" class="secondary" style="flex:1;padding:9px;font-size:0.82em;">Ajuste de pH</button>
+      </div>
+
+      <div id="ph-sub1">
+        <div class="stack">
+          <div class="input-group">
+            <label>pKa do ácido:
+              <span class="tip" tabindex="0">i<span class="tiptext">Ex: Ácido acético = 4,76 | MES = 6,15 | HEPES = 7,55 | TRIS = 8,06 | Bicarbonato = 6,35</span></span>
+            </label>
+            <input type="number" id="pka" step="0.01" placeholder="Ex: 6,15 (MES)" oninput="validarPositivo(this)">
+          </div>
+          <div class="input-group">
+            <label>[Base conjugada A<sup>−</sup>]:
+              <span class="tip" tabindex="0">i<span class="tiptext">Concentração da forma desprotonada (base). Ex: Na-MES, Na-acetato.</span></span>
+            </label>
+            <div class="unit-row">
+              <input type="number" id="concBase" step="any" placeholder="Ex: 50" oninput="validarPositivo(this)">
+              <select id="uConcBase"><option value="1000">M</option><option value="1" selected>mM</option><option value="0.001">µM</option></select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>[Ácido HA]:
+              <span class="tip" tabindex="0">i<span class="tiptext">Concentração da forma protonada (ácido). Ex: MES ácido, ácido acético.</span></span>
+            </label>
+            <div class="unit-row">
+              <input type="number" id="concAcido" step="any" placeholder="Ex: 50" oninput="validarPositivo(this)">
+              <select id="uConcAcido"><option value="1000">M</option><option value="1" selected>mM</option><option value="0.001">µM</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="button-group">
+          <button onclick="calcularPH()">Calcular pH</button>
+          <button class="secondary" onclick="limparPH()">Limpar</button>
+        </div>
+        <div id="resPH" class="result" style="display:none;"></div>
+        <div id="phBarWrap" class="ph-bar-wrap" style="display:none;">
+          <div class="ph-bar"><div class="ph-marker" id="phMarker"></div></div>
+          <div class="ph-labels"><span>0</span><span>2</span><span>4</span><span>6</span><span>7</span><span>8</span><span>10</span><span>12</span><span>14</span></div>
+        </div>
+      </div>
+
+      <div id="ph-sub2" style="display:none;">
+        <div class="stack">
+          <div class="input-group">
+            <label>pH atual da solução:
+              <span class="tip" tabindex="0">i<span class="tiptext">Medido com pHmetro. Entre 0 e 14.</span></span>
+            </label>
+            <input type="number" id="phAtual" step="0.01" min="0" max="14" placeholder="Ex: 6,2">
+          </div>
+          <div class="input-group">
+            <label>pH alvo:
+              <span class="tip" tabindex="0">i<span class="tiptext">pH que você deseja atingir. Ex: 5,8 para meio MS.</span></span>
+            </label>
+            <input type="number" id="phAlvo" step="0.01" min="0" max="14" placeholder="Ex: 5,8">
+          </div>
+          <div class="input-group">
+            <label>Volume da solução:
+              <span class="tip" tabindex="0">i<span class="tiptext">Volume total que está sendo ajustado.</span></span>
+            </label>
+            <div class="unit-row">
+              <input type="number" id="phVol" step="any" placeholder="Ex: 1000">
+              <select id="uPhVol"><option value="1">L</option><option value="0.001" selected>mL</option><option value="0.000001">µL</option></select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Concentração do ajustador:
+              <span class="tip" tabindex="0">i<span class="tiptext">Ex: HCl 1 M ou NaOH 1 M. Concentrações mais altas = menos volume necessário.</span></span>
+            </label>
+            <div class="unit-row">
+              <input type="number" id="phConcAjust" step="any" placeholder="Ex: 1">
+              <select id="uPhConcAjust"><option value="1" selected>M</option><option value="0.001">mM</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="button-group">
+          <button onclick="calcularAjustePH()">Estimar volume de ajuste</button>
+          <button class="secondary" onclick="limparAjustePH()">Limpar</button>
+        </div>
+        <div id="resAjustePH" class="result" style="display:none;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== MEIO CUSTOMIZADO ===== -->
+  <div id="panel-meiocust" class="panel">
+    <section>
+      <h2>Meio nutritivo customizado
+        <button class="formula-toggle" onclick="toggleFormula('f-meiocust')">Fórmula</button>
+      </h2>
+      <div id="f-meiocust" class="formula-box">
+        <span class="eq">V<sub>pipeta</sub> = (C<sub>f</sub> × V<sub>final</sub>) / C<sub>est</sub></span>
+        <span>C<sub>est</sub> = concentração do seu estoque &nbsp;|&nbsp; C<sub>f</sub> = concentração final desejada no meio &nbsp;|&nbsp; V<sub>final</sub> = volume total do meio a preparar</span>
+        <span style="margin-top:4px;display:block">Derivado de C₁V₁ = C₂V₂, isolando V₁ (volume a pipetar do estoque).</span>
+      </div>
+      <p style="font-size:0.85em;color:var(--text-muted);margin-bottom:14px;">Monte um meio do zero ou adapte qualquer protocolo. Para cada componente, informe a concentração do seu estoque (C<sub>est</sub>) e a concentração final desejada no meio (C<sub>f</sub>). O volume a pipetar é calculado por C₁V₁ = C₂V₂.</p>
+
+      <div class="stack">
+        <div class="input-group">
+          <label>Volume final desejado (V<sub>final</sub>):
+            <span class="tip" tabindex="0">i<span class="tiptext">Volume total de meio que você quer preparar. Ex: 500 mL ou 1 L.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="custVfinal" step="any" placeholder="Ex: 500">
+            <select id="custUfinal">
+              <option value="1">L</option>
+              <option value="0.001" selected>mL</option>
+              <option value="0.000001">µL</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Nome do meio (opcional):</label>
+          <input type="text" id="custNome" placeholder="Ex: MS modificado para milho">
+        </div>
+      </div>
+
+      <p style="font-size:0.82em;color:var(--text-muted);margin-bottom:10px;">Componentes — preencha concentração do estoque (C_est), concentração final desejada no meio (C_f) e unidade:</p>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;margin-bottom:6px;">
+        <span style="font-size:0.78em;font-weight:700;color:var(--text-muted);">Componente</span>
+        <span style="font-size:0.78em;font-weight:700;color:var(--text-muted);">C<sub>est</sub></span>
+        <span style="font-size:0.78em;font-weight:700;color:var(--text-muted);">C<sub>f</sub></span>
+        <span style="font-size:0.78em;font-weight:700;color:var(--text-muted);">Unidade</span>
+        <span></span>
+      </div>
+      <div id="custComponentes"></div>
+      <button class="add-ion" onclick="addCustRow()">+ Adicionar componente</button>
+
+      <div class="button-group" style="margin-top:14px;">
+        <button onclick="calcularMeioCust()">Calcular</button>
+        <button class="secondary" onclick="limparMeioCust()">Limpar</button>
+      </div>
+      <div id="resMeioCust" style="display:none;margin-top:14px;"></div>
+    </section>
+  </div>
+
+  <!-- ===== OSMOLARIDADE ===== -->
+  <div id="panel-osmo" class="panel">
+    <section>
+      <h2>Osmolaridade de soluções
+        <button class="formula-toggle" onclick="toggleFormula('f-osmo')">Fórmula</button>
+      </h2>
+      <div id="f-osmo" class="formula-box">
+        <span class="eq">Osmolaridade (mOsm/L) = Σ (C_i × i_i) × 1000</span>
+        <span>C_i = concentração do soluto i (mol/L) &nbsp;|&nbsp; i_i = coeficiente de dissociação (NaCl = 2, CaCl₂ = 3, Sacarose = 1, etc.)</span>
+      </div>
+      <p style="font-size:0.85em;color:var(--text-muted);margin-bottom:14px;">Adicione os solutos da sua solução para calcular a osmolaridade total. Ao final, o sistema sugerirá ajustes para atingir uma osmolaridade-alvo.</p>
+      <div style="display:grid;grid-template-columns:1fr 80px 70px 60px auto;gap:6px;margin-bottom:4px;padding:0 2px;">
+        <span style="font-size:0.75em;font-weight:700;color:var(--text-muted);">Soluto</span>
+        <span style="font-size:0.75em;font-weight:700;color:var(--text-muted);">C</span>
+        <span style="font-size:0.75em;font-weight:700;color:var(--text-muted);">Unid.</span>
+        <span style="font-size:0.75em;font-weight:700;color:var(--text-muted);">Coef. i</span>
+        <span></span>
+      </div>
+      <div class="osmo-ion-list" id="osmoList"></div>
+      <button class="add-ion" onclick="addOsmoRow()">+ Adicionar soluto</button>
+
+      <div class="input-group" style="margin-top:12px;">
+        <label>Osmolaridade-alvo (mOsm/L) — para sugestão de ajuste:
+          <span class="tip" tabindex="0">i<span class="tiptext">Células vegetais típicas: 300–400 mOsm/L. Protoplastos: 500–600 mOsm/L. Meios de cultura: 280–340 mOsm/L.</span></span>
+        </label>
+        <div class="unit-row">
+          <input type="number" id="osmoAlvo" step="any" placeholder="Ex: 300" style="max-width:200px;">
+          <select id="osmoAgente" style="flex:1.5;">
+            <option value="sacarose">Sacarose (i = 1, MM = 342,3)</option>
+            <option value="manitol">Manitol (i = 1, MM = 182,2)</option>
+            <option value="nacl">NaCl (i = 2, MM = 58,44)</option>
+            <option value="kcl">KCl (i = 2, MM = 74,55)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="button-group" style="margin-top:14px;">
+        <button onclick="calcularOsmo()">Calcular osmolaridade</button>
+        <button class="secondary" onclick="limparOsmo()">Limpar</button>
+      </div>
+      <div id="resOsmo" class="result" style="display:none;"></div>
+      <div id="resOsmoAjuste" style="display:none;margin-top:10px;padding:14px;background:var(--warning-bg);border-radius:8px;border:1px solid var(--warning);font-size:0.9em;"></div>
+      <div class="button-group" id="osmoExportBtns" style="display:none;margin-top:10px;">
+        <button class="secondary" onclick="exportarOsmoCSV()">Exportar CSV</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== CONVERSÃO ===== -->
+  <div id="panel-conv" class="panel">
+    <section>
+      <h2>Conversão de unidades</h2>
+      <div class="stack">
+        <div class="input-group">
+          <label>Tipo de conversão:</label>
+          <select id="convTipo" onchange="atualizarConv()">
+            <option value="conc">Concentração (M ↔ g/L ↔ mg/L ↔ ppm)</option>
+            <option value="vol">Volume (L ↔ mL ↔ µL ↔ nL)</option>
+            <option value="massa">Massa (g ↔ mg ↔ µg ↔ ng)</option>
+            <option value="temp">Temperatura (°C ↔ K)</option>
+          </select>
+        </div>
+        <div id="convInputs"></div>
+      </div>
+      <div class="button-group">
+        <button onclick="calcularConv()">Converter</button>
+        <button class="secondary" onclick="limparConv()">Limpar</button>
+      </div>
+      <div id="resConv" class="result" style="display:none;"></div>
+    </section>
+  </div>
+
+  <!-- ===== CURVA DE CALIBRAÇÃO ===== -->
+  <div id="panel-calib" class="panel">
+    <section>
+      <h2>Curva de calibração
+        <button class="formula-toggle" onclick="toggleFormula('f-calib')">Fórmula</button>
+      </h2>
+      <div id="f-calib" class="formula-box">
+        <span class="eq">y = a·x + b &nbsp;&nbsp; (regressão linear simples)</span>
+        <span>a = inclinação (slope) &nbsp;|&nbsp; b = intercepto &nbsp;|&nbsp; R² = coeficiente de determinação (ideal: &gt; 0,99)</span>
+        <span style="margin-top:4px;display:block">x = concentração (variável independente) &nbsp;|&nbsp; y = absorbância ou sinal (variável dependente)</span>
+      </div>
+      <p style="font-size:0.85em;color:var(--text-muted);margin-bottom:14px;">Insira os pares de concentração e absorbância (ou outro sinal) para gerar a equação da reta e o R².</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <label style="font-size:0.8em;font-weight:700;color:var(--text-muted);align-self:center;">Concentração (x)</label>
+        <label style="font-size:0.8em;font-weight:700;color:var(--text-muted);align-self:center;">Absorbância / sinal (y)</label>
+      </div>
+      <div id="calibPoints"></div>
+      <button class="add-ion" onclick="addCalibPoint()">+ Adicionar ponto</button>
+
+      <div class="input-group" style="margin-top:10px;">
+        <label>Unidade de concentração (apenas para exibição):
+          <span class="tip" tabindex="0">i<span class="tiptext">Ex: µg/mL, mM, mg/L. Usado só no gráfico e na equação.</span></span>
+        </label>
+        <input type="text" id="calibUnid" placeholder="Ex: µg/mL" style="max-width:200px;">
+      </div>
+
+      <div class="button-group" style="margin-top:14px;">
+        <button onclick="calcularCalib()">Gerar curva</button>
+        <button class="secondary" onclick="limparCalib()">Limpar</button>
+      </div>
+      <div id="resCalib" class="result" style="display:none;"></div>
+      <div class="calib-canvas-wrap" id="calibCanvasWrap">
+        <canvas id="calibCanvas"></canvas>
+      </div>
+
+      <div id="calibInterp" style="display:none;margin-top:16px;">
+        <h2 style="font-size:1em;">Interpolar concentração a partir de y</h2>
+        <div class="input-group">
+          <label>Valor de absorbância / sinal medido:</label>
+          <input type="number" id="calibYinterp" step="any" placeholder="Ex: 0,456">
+        </div>
+        <button onclick="interpolarCalib()" style="margin-top:8px;">Calcular concentração</button>
+        <div id="resInterp" class="result" style="display:none;margin-top:8px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== GEL DE AGAROSE ===== -->
+  <div id="panel-gel" class="panel">
+    <section>
+      <h2>Preparo de gel de agarose
+        <button class="formula-toggle" onclick="toggleFormula('f-gel')">Fórmula</button>
+      </h2>
+      <div id="f-gel" class="formula-box">
+        <span class="eq">m (g) = (% × V_final) / 100</span>
+        <span>% = porcentagem (p/v) desejada &nbsp;|&nbsp; V = volume final do gel (mL)</span>
+        <span style="margin-top:4px;display:block">Exemplo: gel 1% em 50 mL → 0,5 g de agarose</span>
+      </div>
+      <p style="font-size:0.85em;color:var(--text-muted);margin-bottom:14px;">Calcule a massa de agarose e o volume de tampão para preparar um gel de eletroforese.</p>
+      <div class="stack">
+        <div class="input-group">
+          <label>Porcentagem do gel (%):
+            <span class="tip" tabindex="0">i<span class="tiptext">0,5–1% para DNA grande; 1–1,5% para uso geral; 2–3% para fragmentos pequenos (&lt;500 pb).</span></span>
+          </label>
+          <input type="number" id="gelPct" step="0.1" min="0.1" max="5" placeholder="Ex: 1" oninput="validarPositivo(this)">
+          <span class="error-msg" id="err-gelPct">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Volume final do gel:
+            <span class="tip" tabindex="0">i<span class="tiptext">Volume total que você precisa. Bandejas comuns: mini ~30–50 mL, média ~80–100 mL.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="gelVol" step="any" placeholder="Ex: 50" oninput="validarPositivo(this)">
+            <select id="gelUnidVol">
+              <option value="1">mL</option>
+              <option value="1000">L</option>
+            </select>
+          </div>
+          <span class="error-msg" id="err-gelVol">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Tampão:
+            <span class="tip" tabindex="0">i<span class="tiptext">TAE (Tris-Acetato-EDTA) é o mais comum. TBE oferece maior capacidade tamponante. Ambos funcionam para DNA.</span></span>
+          </label>
+          <select id="gelTampao">
+            <option value="TAE 1×">TAE 1×</option>
+            <option value="TBE 0,5×">TBE 0,5×</option>
+            <option value="TBE 1×">TBE 1×</option>
+            <option value="TAE 0,5×">TAE 0,5×</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Corante:
+            <span class="tip" tabindex="0">i<span class="tiptext">GelRed/GelGreen são menos tóxicos que Brometo de etídio (EtBr). SYBR Safe é opção segura para bancada.</span></span>
+          </label>
+          <select id="gelCorante">
+            <option value="GelRed (1:10000)">GelRed (1:10.000)</option>
+            <option value="GelGreen (1:10000)">GelGreen (1:10.000)</option>
+            <option value="SYBR Safe (1:10000)">SYBR Safe (1:10.000)</option>
+            <option value="Brometo de etídio (0,5 µg/mL)">Brometo de etídio (0,5 µg/mL)</option>
+            <option value="Nenhum">Sem corante</option>
+          </select>
+        </div>
+      </div>
+      <div class="button-group">
+        <button onclick="calcularGel()">Calcular</button>
+        <button class="secondary" onclick="limparGel()">Limpar</button>
+      </div>
+      <div id="resGel" style="display:none;margin-top:16px;"></div>
+      <div class="button-group" id="gelExportBtns" style="display:none;margin-top:10px;">
+        <button class="secondary" onclick="exportarTabelaPDF('resGel','Preparo de Gel de Agarose')">Exportar PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== DILUIÇÃO SERIADA ===== -->
+  <div id="panel-serial" class="panel">
+    <section>
+      <h2>Diluição seriada
+        <button class="formula-toggle" onclick="toggleFormula('f-serial')">Fórmula</button>
+      </h2>
+      <div id="f-serial" class="formula-box">
+        <span class="eq">C_n = C_0 × FD<sup>n</sup></span>
+        <span>C_0 = concentração inicial &nbsp;|&nbsp; FD = fator de diluição (ex: 1/2, 1/10) &nbsp;|&nbsp; n = número do tubo</span>
+        <span style="margin-top:4px;display:block">Volume a pipetar = V_final × FD &nbsp;|&nbsp; Volume do diluente = V_final − V_pipetado</span>
+      </div>
+      <p style="font-size:0.85em;color:var(--text-muted);margin-bottom:14px;">Gera automaticamente a tabela de volumes para cada etapa da diluição seriada.</p>
+      <div class="stack">
+        <div class="input-group">
+          <label>Concentração inicial (C<sub>0</sub>):
+            <span class="tip" tabindex="0">i<span class="tiptext">Concentração do estoque de partida. A unidade será mantida em toda a série.</span></span>
+          </label>
+          <div class="unit-row">
+            <input type="number" id="serialC0" step="any" placeholder="Ex: 1" oninput="validarPositivo(this)">
+            <input type="text" id="serialUnid" placeholder="Unid. (ex: mg/mL)" style="flex:1.2;padding:12px;border:1.5px solid var(--input-border);border-radius:8px;font-size:15px;background:var(--card-bg);color:var(--text);">
+          </div>
+          <span class="error-msg" id="err-serialC0">Insira um valor positivo.</span>
+        </div>
+        <div class="input-group">
+          <label>Tipo de diluição:
+            <span class="tip" tabindex="0">i<span class="tiptext">1:2 = metade da concentração a cada tubo; 1:10 = dez vezes menor.</span></span>
+          </label>
+          <select id="serialTipo" onchange="atualizarSerialFD()">
+            <option value="2">1:2 (Diluição dupla)</option>
+            <option value="5">1:5</option>
+            <option value="10">1:10 (Diluição decimal)</option>
+            <option value="custom">Personalizado</option>
+          </select>
+        </div>
+        <div class="input-group" id="serialFDCustomWrap" style="display:none;">
+          <label>Fator de diluição (denominador):</label>
+          <input type="number" id="serialFDCustom" step="any" min="2" placeholder="Ex: 3 para diluição 1:3">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="input-group">
+            <label>Número de diluições:</label>
+            <input type="number" id="serialN" min="2" max="20" value="6" placeholder="Ex: 6">
+          </div>
+          <div class="input-group">
+            <label>Volume final por tubo (µL):</label>
+            <input type="number" id="serialVol" step="any" value="1000" placeholder="Ex: 1000">
+          </div>
+        </div>
+      </div>
+      <div class="button-group">
+        <button onclick="calcularSerial()">Gerar tabela</button>
+        <button class="secondary" onclick="limparSerial()">Limpar</button>
+      </div>
+      <div id="resSerial" style="display:none;margin-top:14px;"></div>
+      <div class="button-group" id="serialExportBtns" style="display:none;margin-top:10px;">
+        <button class="secondary" onclick="exportarSerialCSV()">Exportar CSV</button>
+        <button class="secondary" onclick="exportarTabelaPDF('resSerial','Diluição Seriada')">Exportar PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== GLOSSÁRIO ===== -->
+  <div id="panel-glossario" class="panel">
+    <section>
+      <h2>Glossário e referências rápidas</h2>
+      <div class="glossario-grid" id="glossGrid"></div>
+    </section>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── PANELS ─────────────────────────────────────────────────────────────────
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function toggleFormula(id){
+  document.getElementById(id).classList.toggle('show');
+}
+
+// ── FORMATAÇÃO ─────────────────────────────────────────────────────────────
+function fBR(v,d=4){
+  if(v===undefined||v===null||isNaN(v))return"";
+  let s=parseFloat(v.toFixed(d)).toString().split('.');
+  s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return s.length>1?s[0]+','+s[1]:s[0];
+}
+function fCientifico(v){
+  if(!v||isNaN(v))return"";
+  let p=v.toExponential(3).split('e');
+  return `${fBR(parseFloat(p[0]),3)} × 10<sup>${parseInt(p[1])}</sup>`;
+}
+function getUnitText(sel){return sel.options[sel.selectedIndex].text;}
+
+// ── VALIDAÇÃO ──────────────────────────────────────────────────────────────
+function validarPositivo(el){
+  const v=parseFloat(el.value);
+  const id='err-'+el.id;
+  const errEl=document.getElementById(id);
+  if(el.value!==''&&(isNaN(v)||v<=0)){
+    el.classList.add('error');
+    if(errEl)errEl.classList.add('show');
+    return false;
+  } else {
+    el.classList.remove('error');
+    if(errEl)errEl.classList.remove('show');
+    return true;
+  }
+}
+function validarCampos(ids){
+  let ok=true;
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const v=parseFloat(el.value);
+    const errEl=document.getElementById('err-'+id);
+    if(!el.value||isNaN(v)||v<=0){
+      el.classList.add('error');
+      if(errEl)errEl.classList.add('show');
+      ok=false;
+    }
+  });
+  return ok;
+}
+
+// ── MEIOS PRÉ-CONFIGURADOS ─────────────────────────────────────────────────
+const meios = {
+  "Arroz (padrão)": {
+    desc:"Meio simplificado para cultura de arroz (Oryza sativa). Baseado em soluções estoque preparadas para 4 L.",
+    ref4:1,
+    macros:[
+      {n:"KCl",v4:5},{n:"KH<sub>2</sub>PO<sub>4</sub>",v4:5},
+      {n:"K<sub>2</sub>SO<sub>4</sub>",v4:10},{n:"Ca(NO<sub>3</sub>)<sub>2</sub>·4H<sub>2</sub>O",v4:10},
+      {n:"MgSO<sub>4</sub>·7H<sub>2</sub>O",v4:5}
+    ],
+    micros:[{n:"Mix de micronutrientes",v4:5}]
+  },
+  "MS (Murashige & Skoog)": {
+    desc:"Murashige & Skoog (1962). Meio completo amplamente usado para cultura de tecidos vegetais. Referência: 1 L.",
+    ref4:1,
+    macros:[
+      {n:"NH<sub>4</sub>NO<sub>3</sub> (1650 mg/L)",v4:1},{n:"KNO<sub>3</sub> (1900 mg/L)",v4:1},
+      {n:"CaCl<sub>2</sub>·2H<sub>2</sub>O (440 mg/L)",v4:1},{n:"MgSO<sub>4</sub>·7H<sub>2</sub>O (370 mg/L)",v4:1},
+      {n:"KH<sub>2</sub>PO<sub>4</sub> (170 mg/L)",v4:1}
+    ],
+    micros:[
+      {n:"MnSO<sub>4</sub>·H<sub>2</sub>O (16,9 mg/L)",v4:1},{n:"ZnSO<sub>4</sub>·7H<sub>2</sub>O (8,6 mg/L)",v4:1},
+      {n:"H<sub>3</sub>BO<sub>3</sub> (6,2 mg/L)",v4:1},{n:"KI (0,83 mg/L)",v4:1},
+      {n:"Na<sub>2</sub>MoO<sub>4</sub>·2H<sub>2</sub>O (0,25 mg/L)",v4:1},
+      {n:"CuSO<sub>4</sub>·5H<sub>2</sub>O (0,025 mg/L)",v4:1},{n:"CoCl<sub>2</sub>·6H<sub>2</sub>O (0,025 mg/L)",v4:1},
+      {n:"FeSO<sub>4</sub>·7H<sub>2</sub>O (27,8 mg/L)",v4:1},{n:"Na<sub>2</sub>EDTA (37,3 mg/L)",v4:1}
+    ]
+  },
+  "B5 (Gamborg)": {
+    desc:"Gamborg et al. (1968). Indicado para culturas de suspensão celular e protoplastos. Referência: 1 L.",
+    ref4:1,
+    macros:[
+      {n:"KNO<sub>3</sub> (2500 mg/L)",v4:1},{n:"(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub> (134 mg/L)",v4:1},
+      {n:"CaCl<sub>2</sub>·2H<sub>2</sub>O (150 mg/L)",v4:1},{n:"MgSO<sub>4</sub>·7H<sub>2</sub>O (250 mg/L)",v4:1},
+      {n:"NaH<sub>2</sub>PO<sub>4</sub>·H<sub>2</sub>O (150 mg/L)",v4:1}
+    ],
+    micros:[
+      {n:"MnSO<sub>4</sub>·H<sub>2</sub>O (10 mg/L)",v4:1},{n:"H<sub>3</sub>BO<sub>3</sub> (3 mg/L)",v4:1},
+      {n:"ZnSO<sub>4</sub>·7H<sub>2</sub>O (2 mg/L)",v4:1},{n:"KI (0,75 mg/L)",v4:1},
+      {n:"Na<sub>2</sub>MoO<sub>4</sub>·2H<sub>2</sub>O (0,25 mg/L)",v4:1},
+      {n:"CuSO<sub>4</sub>·5H<sub>2</sub>O (0,025 mg/L)",v4:1},{n:"CoCl<sub>2</sub>·6H<sub>2</sub>O (0,025 mg/L)",v4:1},
+      {n:"FeSO<sub>4</sub>·7H<sub>2</sub>O (27,8 mg/L) + Na<sub>2</sub>EDTA",v4:1}
+    ]
+  },
+  "WPM (Lloyd & McCown)": {
+    desc:"Wood Plant Medium — Lloyd & McCown (1980). Especialmente desenvolvido para plantas lenhosas.",
+    ref4:1,
+    macros:[
+      {n:"NH<sub>4</sub>NO<sub>3</sub> (400 mg/L)",v4:1},{n:"Ca(NO<sub>3</sub>)<sub>2</sub>·4H<sub>2</sub>O (556 mg/L)",v4:1},
+      {n:"CaCl<sub>2</sub>·2H<sub>2</sub>O (96 mg/L)",v4:1},{n:"K<sub>2</sub>SO<sub>4</sub> (990 mg/L)",v4:1},
+      {n:"MgSO<sub>4</sub>·7H<sub>2</sub>O (370 mg/L)",v4:1},{n:"KH<sub>2</sub>PO<sub>4</sub> (170 mg/L)",v4:1}
+    ],
+    micros:[
+      {n:"MnSO<sub>4</sub>·H<sub>2</sub>O (22,3 mg/L)",v4:1},{n:"ZnSO<sub>4</sub>·7H<sub>2</sub>O (8,6 mg/L)",v4:1},
+      {n:"H<sub>3</sub>BO<sub>3</sub> (6,2 mg/L)",v4:1},{n:"Na<sub>2</sub>MoO<sub>4</sub>·2H<sub>2</sub>O (0,25 mg/L)",v4:1},
+      {n:"CuSO<sub>4</sub>·5H<sub>2</sub>O (0,25 mg/L)",v4:1},{n:"FeSO<sub>4</sub>·7H<sub>2</sub>O (27,8 mg/L) + Na<sub>2</sub>EDTA",v4:1}
+    ]
+  },
+  "NN (Nitsch & Nitsch)": {
+    desc:"Nitsch & Nitsch (1969). Muito usado para cultura de anteras e pólen.",
+    ref4:1,
+    macros:[
+      {n:"KNO<sub>3</sub> (950 mg/L)",v4:1},{n:"NH<sub>4</sub>NO<sub>3</sub> (720 mg/L)",v4:1},
+      {n:"CaCl<sub>2</sub>·2H<sub>2</sub>O (166 mg/L)",v4:1},{n:"MgSO<sub>4</sub>·7H<sub>2</sub>O (185 mg/L)",v4:1},
+      {n:"KH<sub>2</sub>PO<sub>4</sub> (68 mg/L)",v4:1}
+    ],
+    micros:[
+      {n:"MnSO<sub>4</sub>·H<sub>2</sub>O (18,9 mg/L)",v4:1},{n:"ZnSO<sub>4</sub>·7H<sub>2</sub>O (10 mg/L)",v4:1},
+      {n:"H<sub>3</sub>BO<sub>3</sub> (10 mg/L)",v4:1},{n:"Na<sub>2</sub>MoO<sub>4</sub>·2H<sub>2</sub>O (0,25 mg/L)",v4:1},
+      {n:"CuSO<sub>4</sub>·5H<sub>2</sub>O (0,025 mg/L)",v4:1},{n:"FeEDTA (Fe-EDTA: 37,3 mg/L)",v4:1}
+    ]
+  }
+};
+
+let meioAtivo = "Arroz (padrão)";
+function buildPresetGrid(){
+  const g=document.getElementById('presetGrid');
+  g.innerHTML='';
+  Object.keys(meios).forEach(k=>{
+    const b=document.createElement('button');
+    b.className='preset-btn'+(k===meioAtivo?' selected':'');
+    b.textContent=k;
+    b.onclick=()=>selecionarMeio(k);
+    g.appendChild(b);
+  });
+}
+function selecionarMeio(k){
+  meioAtivo=k;
+  document.querySelectorAll('.preset-btn').forEach(b=>{
+    b.classList.toggle('selected',b.textContent===k);
+  });
+  const info=document.getElementById('presetInfo');
+  info.textContent=meios[k].desc;
+  info.style.display='block';
+}
+buildPresetGrid();
+
+function gerarTabelaArroz(){
+  const vEl=document.getElementById('volFinalArroz');
+  const v=parseFloat(vEl.value);
+  const unidadeSelect=document.getElementById('unidadeArroz');
+  const fator=parseFloat(unidadeSelect.value);
+  const unidadeTxt=getUnitText(unidadeSelect);
+  if(!v||isNaN(v)||v<=0){
+    vEl.classList.add('error');
+    document.getElementById('err-volMeio').classList.add('show');
+    return;
+  }
+  vEl.classList.remove('error');
+  document.getElementById('err-volMeio').classList.remove('show');
+  const vL=v*fator;
+  const meio=meios[meioAtivo];
+  const ref=meio.ref4||1;
+  const corpo=document.getElementById('corpoTabelaArroz');
+  corpo.innerHTML=`<tr class="header-macro"><td colspan="2">Macronutrientes</td></tr>`;
+  meio.macros.forEach(s=>{
+    const ml=(s.v4*vL)/ref;
+    corpo.innerHTML+=`<tr><td>${s.n}</td><td>${fBR(ml,3)} mL</td></tr>`;
+  });
+  corpo.innerHTML+=`<tr class="header-micro"><td colspan="2">Micronutrientes</td></tr>`;
+  meio.micros.forEach(s=>{
+    const ml=(s.v4*vL)/ref;
+    corpo.innerHTML+=`<tr><td>${s.n}</td><td>${fBR(ml,3)} mL</td></tr>`;
+  });
+  document.getElementById('infoUnidadeTabela').textContent=`Meio: ${meioAtivo} | Volume final: ${fBR(v,2)} ${unidadeTxt}`;
+  document.getElementById('containerTabela').style.display='block';
+}
+function limparTabelaArroz(){
+  document.getElementById('containerTabela').style.display='none';
+  document.getElementById('volFinalArroz').value='1';
+  document.getElementById('unidadeArroz').value='1';
+  document.getElementById('err-volMeio').classList.remove('show');
+  document.getElementById('volFinalArroz').classList.remove('error');
+}
+
+// ── ESTOQUE ────────────────────────────────────────────────────────────────
+function calcularMassa(){
+  if(!validarCampos(['massaC','massaV','massaMM']))return;
+  const C=parseFloat(document.getElementById('massaC').value)*parseFloat(document.getElementById('unidadeConc').value);
+  const V=parseFloat(document.getElementById('massaV').value)*parseFloat(document.getElementById('unidadeMassa').value);
+  const MM=parseFloat(document.getElementById('massaMM').value);
+  const resG=C*V*MM;
+  const uSel=document.getElementById('unidadeResMassa');
+  const fator=parseFloat(uSel.value);
+  const uLabel=uSel.options[uSel.selectedIndex].text.split(' ')[0];
+  const resConv=resG*fator;
+  const div=document.getElementById('resMassa');
+  div.innerHTML=`<strong>Massa necessária:</strong><br>
+    <span style="font-size:1.1em">${fBR(resConv,6)} ${uLabel}</span><br>
+    <span class="sci-not">${fCientifico(resConv)} ${uLabel}</span>
+    ${fator!==1?`<span style="font-size:0.82em;color:var(--text-muted);display:block;margin-top:4px">(${fBR(resG,8)} g)</span>`:''}`;
+  div.style.display='block';
+}
+function limparMassa(){
+  document.getElementById('resMassa').style.display='none';
+  ['massaC','massaV','massaMM'].forEach(id=>{
+    const el=document.getElementById(id); el.value=''; el.classList.remove('error');
+    const e=document.getElementById('err-'+id); if(e)e.classList.remove('show');
+  });
+}
+
+// ── DILUIÇÃO ───────────────────────────────────────────────────────────────
+function calcularDiluicao(){
+  if(!validarCampos(['c1','c2','v2']))return;
+  const c1=parseFloat(document.getElementById('c1').value)*parseFloat(document.getElementById('uC1').value);
+  const c2=parseFloat(document.getElementById('c2').value)*parseFloat(document.getElementById('uC2').value);
+  const v2=parseFloat(document.getElementById('v2').value)*parseFloat(document.getElementById('uV2').value);
+  if(c2>c1){
+    const d=document.getElementById('resDiluicao');
+    d.innerHTML='<span style="color:var(--error)">A concentração final (C₂) não pode ser maior que a concentração em estoque (C₁). Verifique os valores.</span>';
+    d.style.display='block'; return;
+  }
+  const uRes=parseFloat(document.getElementById('uV1').value);
+  const txtRes=getUnitText(document.getElementById('uV1'));
+  const v1=((c2*v2)/c1)/uRes;
+  // fórmula preenchida
+  const c1t=fBR(c1,4)+'M', c2t=fBR(c2,4)+'M', v2t=fBR(v2*1000,4)+'mL';
+  const fEl=document.getElementById('dil-eq-filled');
+  if(fEl){fEl.textContent=`${c1t} × V₁ = ${c2t} × ${v2t} → V₁ = ${fBR(v1,4)} ${txtRes}`;fEl.style.display='block';}
+  const d=document.getElementById('resDiluicao');
+  d.innerHTML=`<strong>Volume da solução estoque a pipetar (V₁):</strong><br>
+    <span style="font-size:1.1em">${fBR(v1,4)} ${txtRes}</span><br>
+    <span class="sci-not">${fCientifico(v1)} ${txtRes}</span>`;
+  d.style.display='block';
+}
+function limparDiluicao(){
+  document.getElementById('resDiluicao').style.display='none';
+  ['c1','c2','v2'].forEach(id=>{
+    const el=document.getElementById(id); el.value=''; el.classList.remove('error');
+    const e=document.getElementById('err-'+id); if(e)e.classList.remove('show');
+  });
+}
+
+// ── pH ─────────────────────────────────────────────────────────────────────
+function phTab(n){
+  document.getElementById('ph-sub1').style.display=n===1?'block':'none';
+  document.getElementById('ph-sub2').style.display=n===2?'block':'none';
+  document.getElementById('btnPhTab1').className=n===1?'':'secondary';
+  document.getElementById('btnPhTab2').className=n===2?'':'secondary';
+  document.getElementById('btnPhTab1').style.flex='1';
+  document.getElementById('btnPhTab2').style.flex='1';
+  document.getElementById('btnPhTab1').style.padding='9px';
+  document.getElementById('btnPhTab2').style.padding='9px';
+  document.getElementById('btnPhTab1').style.fontSize='0.82em';
+  document.getElementById('btnPhTab2').style.fontSize='0.82em';
+}
+function calcularPH(){
+  const pka=parseFloat(document.getElementById('pka').value);
+  const cBraw=parseFloat(document.getElementById('concBase').value);
+  const cAraw=parseFloat(document.getElementById('concAcido').value);
+  const uB=parseFloat(document.getElementById('uConcBase').value);
+  const uA=parseFloat(document.getElementById('uConcAcido').value);
+  if(isNaN(pka)||isNaN(cBraw)||isNaN(cAraw)||cBraw<=0||cAraw<=0){
+    alert('Preencha todos os campos com valores positivos.');return;
+  }
+  const cB=cBraw*uB, cA=cAraw*uA;
+  const ph=pka+Math.log10(cB/cA);
+  let classif='';
+  if(ph<3)classif='Muito ácido';
+  else if(ph<5)classif='Ácido';
+  else if(ph<6.5)classif='Levemente ácido';
+  else if(ph<7.5)classif='Próximo ao neutro';
+  else if(ph<9)classif='Levemente alcalino';
+  else classif='Alcalino';
+  document.getElementById('resPH').innerHTML=`<strong>pH calculado:</strong> <span style="font-size:1.3em;color:var(--primary)">${fBR(ph,2)}</span> <span style="color:var(--text-muted);font-size:0.9em">(${classif})</span>`;
+  document.getElementById('resPH').style.display='block';
+  // barra
+  const pct=Math.max(0,Math.min(100,(ph/14)*100));
+  document.getElementById('phMarker').style.left=pct+'%';
+  document.getElementById('phBarWrap').style.display='block';
+}
+function limparPH(){
+  ['pka','concBase','concAcido'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('resPH').style.display='none';
+  document.getElementById('phBarWrap').style.display='none';
+}
+function calcularAjustePH(){
+  const atual=parseFloat(document.getElementById('phAtual').value);
+  const alvo=parseFloat(document.getElementById('phAlvo').value);
+  const volRaw=parseFloat(document.getElementById('phVol').value);
+  const concRaw=parseFloat(document.getElementById('phConcAjust').value);
+  const uVol=parseFloat(document.getElementById('uPhVol').value);
+  const uConc=parseFloat(document.getElementById('uPhConcAjust').value);
+  const vol=volRaw*uVol; // em L
+  const conc=concRaw*uConc; // em M
+  if([atual,alvo,volRaw,concRaw].some(isNaN)||volRaw<=0||concRaw<=0){
+    alert('Preencha todos os campos corretamente.');return;
+  }
+  if(atual<0||atual>14||alvo<0||alvo>14){alert('pH deve estar entre 0 e 14.');return;}
+  const diff=Math.abs(atual-alvo);
+  const molesH=diff*(vol)*0.05;
+  const vAjust=(molesH/conc)*1000;
+  const agente=atual>alvo?'HCl':'NaOH';
+  const concLabel=fBR(concRaw,2)+' '+document.getElementById('uPhConcAjust').options[document.getElementById('uPhConcAjust').selectedIndex].text;
+  document.getElementById('resAjustePH').innerHTML=`
+    <strong>Ajustador recomendado:</strong> ${agente} ${concLabel}<br>
+    <strong>Volume estimado:</strong> ~${fBR(vAjust,2)} mL<br>
+    <span style="color:var(--warning);font-size:0.82em">Esta é uma estimativa empírica. Sempre ajuste com pHmetro, adicionando aos poucos.</span>`;
+  document.getElementById('resAjustePH').style.display='block';
+}
+function limparAjustePH(){
+  ['phAtual','phAlvo','phVol','phConcAjust'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('resAjustePH').style.display='none';
+}
+
+// ── OSMOLARIDADE ───────────────────────────────────────────────────────────
+const osmoSugestoes=[
+  {nome:'NaCl',i:2},{nome:'KCl',i:2},{nome:'CaCl₂',i:3},
+  {nome:'MgCl₂',i:3},{nome:'MgSO₄',i:2},{nome:'Sacarose',i:1},
+  {nome:'Glicose',i:1},{nome:'KNO₃',i:2},{nome:'Na₂SO₄',i:3}
+];
+let osmoCount=0;
+function addOsmoRow(nome='',conc='',unid='mM',i=''){
+  const d=document.createElement('div');
+  d.className='osmo-ion-row';
+  d.id='orow'+osmoCount;
+  const id=osmoCount++;
+  const mSel=(v)=>v==='M'?' selected':'';
+  const mmSel=(v)=>v==='mM'||v===''?' selected':'';
+  const umSel=(v)=>v==='uM'?' selected':'';
+  d.innerHTML=`
+    <input type="text" placeholder="Soluto (ex: NaCl)" value="${nome}" list="osmoSug" data-field="nome">
+    <input type="number" step="any" placeholder="C" value="${conc}" title="Concentração" data-field="conc">
+    <select title="Unidade" data-field="unid">
+      <option value="1000"${mSel(unid)}>M</option>
+      <option value="1"${mmSel(unid)}>mM</option>
+      <option value="0.001"${umSel(unid)}>µM</option>
+    </select>
+    <input type="number" step="any" placeholder="i" value="${i}" min="1" title="Coeficiente de dissociação (NaCl=2, CaCl₂=3, Sacarose=1)" data-field="i">
+    <button class="remove-ion" onclick="removeOsmoRow('orow${id}')" title="Remover">✕</button>`;
+  document.getElementById('osmoList').appendChild(d);
+}
+function removeOsmoRow(id){document.getElementById(id).remove();}
+function calcularOsmo(){
+  const rows=document.querySelectorAll('.osmo-ion-row');
+  if(!rows.length){alert('Adicione pelo menos um soluto.');return;}
+  let total=0,erros=[],dadosLinhas=[];
+  rows.forEach((r,idx)=>{
+    const nomeEl=r.querySelector('[data-field="nome"]');
+    const concEl=r.querySelector('[data-field="conc"]');
+    const unidEl=r.querySelector('[data-field="unid"]');
+    const iEl=r.querySelector('[data-field="i"]');
+    const nome=(nomeEl?nomeEl.value:'')||`Soluto ${idx+1}`;
+    const c=parseFloat(concEl?concEl.value:'');
+    const fator=parseFloat(unidEl?unidEl.value:'1');
+    const i=parseFloat(iEl?iEl.value:'');
+    if(isNaN(c)||c<0){erros.push(`"${nome}": concentração inválida`);return;}
+    if(isNaN(i)||i<1){erros.push(`"${nome}": coeficiente i deve ser ≥ 1`);return;}
+    const cEmMM=c*fator;
+    const contrib=cEmMM*i;
+    total+=contrib;
+    dadosLinhas.push({nome,c,fator,i,contrib});
+  });
+  if(erros.length){alert('Erros:\n'+erros.join('\n'));return;}
+  let classif='';
+  if(total<100)classif='Hipotônica (para célula vegetal típica ~300 mOsm/L)';
+  else if(total<250)classif='Levemente hipotônica';
+  else if(total<350)classif='Isotônica (faixa típica de células vegetais)';
+  else if(total<600)classif='Levemente hipertônica';
+  else classif='Hipertônica';
+
+  document.getElementById('resOsmo').innerHTML=`
+    <strong>Osmolaridade total:</strong> <span style="font-size:1.15em;color:var(--primary)">${fBR(total,1)} mOsm/L</span><br>
+    <span style="color:var(--text-muted);font-size:0.88em">${classif}</span>`;
+  document.getElementById('resOsmo').style.display='block';
+
+  // Sugestão de ajuste
+  const alvoRaw=parseFloat(document.getElementById('osmoAlvo').value);
+  const agenteKey=document.getElementById('osmoAgente').value;
+  const agentes={sacarose:{nome:'Sacarose',i:1,mm:342.3},manitol:{nome:'Manitol',i:1,mm:182.2},nacl:{nome:'NaCl',i:2,mm:58.44},kcl:{nome:'KCl',i:2,mm:74.55}};
+  const ajDiv=document.getElementById('resOsmoAjuste');
+  if(!isNaN(alvoRaw)&&alvoRaw>0){
+    const ag=agentes[agenteKey];
+    const diff=alvoRaw-total; // mOsm/L
+    if(Math.abs(diff)<5){
+      ajDiv.innerHTML=`<strong>Osmolaridade atual muito próxima do alvo.</strong> Nenhum ajuste necessário.`;
+    } else if(diff>0){
+      // precisamos aumentar osmolaridade: adicionar agente
+      // diff mOsm/L = diff mmol/L × i → conc_mM = diff/i
+      const concMM=diff/ag.i;
+      const concGL=concMM*ag.mm/1000; // g/L
+      ajDiv.innerHTML=`<strong>Para atingir ${fBR(alvoRaw,0)} mOsm/L:</strong><br>
+        Adicionar <strong>${fBR(concMM,2)} mM de ${ag.nome}</strong> (${fBR(concGL,4)} g/L).<br>
+        <span style="font-size:0.82em;color:var(--text-muted)">Cálculo: faltam ${fBR(diff,1)} mOsm/L. ${ag.nome} contribui ${ag.i} partícula(s) por molécula.</span>`;
+    } else {
+      ajDiv.innerHTML=`<strong>Osmolaridade acima do alvo em ${fBR(Math.abs(diff),1)} mOsm/L.</strong><br>
+        Para reduzir: diluir a solução com água ou tampão até atingir a osmolaridade desejada.<br>
+        <span style="font-size:0.82em;color:var(--text-muted)">Fator de diluição necessário: ${fBR(total/alvoRaw,4)}× (dividir todos os volumes pelo fator).</span>`;
+    }
+    ajDiv.style.display='block';
+  } else {
+    ajDiv.style.display='none';
+  }
+  document.getElementById('osmoExportBtns').style.display='flex';
+  // guardar para exportação
+  window._osmoData={linhas:dadosLinhas,total,classif};
+}
+function limparOsmo(){
+  document.getElementById('osmoList').innerHTML='';
+  document.getElementById('resOsmo').style.display='none';
+  document.getElementById('resOsmoAjuste').style.display='none';
+  document.getElementById('osmoExportBtns').style.display='none';
+  osmoCount=0;
+  addOsmoRow('','','mM',''); addOsmoRow('','','mM','');
+}
+// datalist
+const dl=document.createElement('datalist'); dl.id='osmoSug';
+osmoSugestoes.forEach(s=>{const o=document.createElement('option');o.value=s.nome;dl.appendChild(o);});
+document.body.appendChild(dl);
+addOsmoRow('NaCl','150','mM','2'); addOsmoRow('','','mM','');
+
+// ── CONVERSÃO ──────────────────────────────────────────────────────────────
+function atualizarConv(){
+  const t=document.getElementById('convTipo').value;
+  const c=document.getElementById('convInputs');
+  if(t==='conc'){
+    c.innerHTML=`
+      <div class="input-group"><label>Concentração:</label>
+        <div class="unit-row">
+          <input type="number" id="convVal" step="any" placeholder="Valor">
+          <select id="convDe"><option value="1">M</option><option value="0.001">mM</option><option value="0.000001">µM</option><option value="1" data-type="gl">g/L*</option><option value="0.001" data-type="mgl">mg/L*</option><option value="0.000001" data-type="ppm">ppm*</option></select>
+        </div>
+      </div>
+      <div class="input-group" style="margin-top:10px"><label>Converter para:</label>
+        <select id="convPara"><option value="1">M</option><option value="0.001">mM</option><option value="0.000001">µM</option></select>
+      </div>
+      <p style="font-size:0.78em;color:var(--text-muted);margin-top:6px">* g/L, mg/L e ppm → M requer informar a massa molar abaixo.</p>
+      <div class="input-group" style="margin-top:8px"><label>Massa molar (g/mol) — necessário para g/L, mg/L, ppm:</label>
+        <input type="number" id="convMM" step="any" placeholder="Opcional — ex: 58,44">
+      </div>`;
+  } else if(t==='vol'){
+    c.innerHTML=`<div class="input-group"><label>Volume:</label>
+      <div class="unit-row"><input type="number" id="convVal" step="any" placeholder="Valor">
+        <select id="convDe"><option value="1">L</option><option value="0.001">mL</option><option value="0.000001">µL</option><option value="0.000000001">nL</option></select>
+      </div></div>
+      <div class="input-group" style="margin-top:10px"><label>Converter para:</label>
+        <select id="convPara"><option value="1">L</option><option value="0.001">mL</option><option value="0.000001">µL</option><option value="0.000000001">nL</option></select>
+      </div>`;
+  } else if(t==='massa'){
+    c.innerHTML=`<div class="input-group"><label>Massa:</label>
+      <div class="unit-row"><input type="number" id="convVal" step="any" placeholder="Valor">
+        <select id="convDe"><option value="1">g</option><option value="0.001">mg</option><option value="0.000001">µg</option><option value="0.000000001">ng</option></select>
+      </div></div>
+      <div class="input-group" style="margin-top:10px"><label>Converter para:</label>
+        <select id="convPara"><option value="1">g</option><option value="0.001">mg</option><option value="0.000001">µg</option><option value="0.000000001">ng</option></select>
+      </div>`;
+  } else {
+    c.innerHTML=`<div class="input-group"><label>Temperatura:</label>
+      <div class="unit-row"><input type="number" id="convVal" step="any" placeholder="Valor">
+        <select id="convDe"><option value="C">°C</option><option value="K">K</option></select>
+      </div></div>
+      <div class="input-group" style="margin-top:10px"><label>Converter para:</label>
+        <select id="convPara"><option value="C">°C</option><option value="K">K</option></select>
+      </div>`;
+  }
+}
+function calcularConv(){
+  const t=document.getElementById('convTipo').value;
+  const v=parseFloat(document.getElementById('convVal').value);
+  if(isNaN(v)){alert('Insira um valor numérico.');return;}
+  const deEl=document.getElementById('convDe');
+  const paraEl=document.getElementById('convPara');
+  let res, unidPara=getUnitText(paraEl);
+  if(t==='temp'){
+    const de=deEl.value, para=paraEl.value;
+    if(de===para){res=v;}
+    else if(de==='C'&&para==='K'){res=v+273.15;}
+    else{res=v-273.15;}
+  } else if(t==='conc'){
+    const deOpt=deEl.options[deEl.selectedIndex];
+    const deType=deOpt.getAttribute('data-type');
+    const paraFator=parseFloat(paraEl.value);
+    let vBase;
+    if(deType==='gl'||deType==='mgl'||deType==='ppm'){
+      const mm=parseFloat(document.getElementById('convMM')?.value);
+      if(!mm||isNaN(mm)){alert('Informe a massa molar para converter g/L, mg/L ou ppm → M.');return;}
+      const vMgL=deType==='gl'?v*1000:deType==='mgl'?v:v; // ppm≈mg/L em solução aquosa
+      vBase=vMgL/(mm*1000); // g/L / g/mol = mol/L
+      if(deType==='gl') vBase=v/mm;
+    } else {
+      vBase=v*parseFloat(deEl.value);
+    }
+    res=vBase/paraFator;
+  } else {
+    const de=parseFloat(deEl.value), para=parseFloat(paraEl.value);
+    res=v*(de/para);
+  }
+  document.getElementById('resConv').innerHTML=`<strong>Resultado:</strong> <span style="font-size:1.1em;color:var(--primary)">${fBR(res,6)} ${unidPara}</span><br><span class="sci-not">${fCientifico(res)} ${unidPara}</span>`;
+  document.getElementById('resConv').style.display='block';
+}
+function limparConv(){
+  document.getElementById('resConv').style.display='none';
+  const v=document.getElementById('convVal');
+  if(v)v.value='';
+}
+atualizarConv();
+
+// ── CURVA DE CALIBRAÇÃO ────────────────────────────────────────────────────
+let calibCount = 0;
+let calibA = 0, calibB = 0; // slope, intercept
+
+function addCalibPoint(x='', y='') {
+  const wrap = document.getElementById('calibPoints');
+  const row = document.createElement('div');
+  row.className = 'calib-point-row';
+  row.id = 'crow' + calibCount;
+  const id = calibCount++;
+  row.innerHTML = `
+    <input type="number" step="any" placeholder="Concentração" value="${x}">
+    <input type="number" step="any" placeholder="Absorbância" value="${y}">
+    <button class="remove-ion" onclick="removeOsmoRow('crow${id}')" title="Remover">✕</button>`;
+  wrap.appendChild(row);
+}
+
+function calcularCalib() {
+  const rows = document.querySelectorAll('[id^="crow"]');
+  if (rows.length < 2) { alert('Insira pelo menos 2 pontos para a regressão.'); return; }
+  let pts = [];
+  let erros = [];
+  rows.forEach((r, i) => {
+    const ins = r.querySelectorAll('input');
+    const x = parseFloat(ins[0].value), y = parseFloat(ins[1].value);
+    if (isNaN(x) || isNaN(y)) { erros.push(`Ponto ${i+1} inválido`); return; }
+    pts.push({x, y});
+  });
+  if (erros.length) { alert('Erros:\n' + erros.join('\n')); return; }
+  if (pts.length < 2) { alert('Insira pelo menos 2 pontos válidos.'); return; }
+
+  const n = pts.length;
+  const sumX = pts.reduce((s,p)=>s+p.x, 0);
+  const sumY = pts.reduce((s,p)=>s+p.y, 0);
+  const sumXY = pts.reduce((s,p)=>s+p.x*p.y, 0);
+  const sumX2 = pts.reduce((s,p)=>s+p.x*p.x, 0);
+  const sumY2 = pts.reduce((s,p)=>s+p.y*p.y, 0);
+  const a = (n*sumXY - sumX*sumY) / (n*sumX2 - sumX*sumX);
+  const b = (sumY - a*sumX) / n;
+  const ssRes = pts.reduce((s,p)=>s+Math.pow(p.y-(a*p.x+b),2), 0);
+  const ssTot = pts.reduce((s,p)=>s+Math.pow(p.y-sumY/n,2), 0);
+  const r2 = ssTot === 0 ? 1 : 1 - ssRes/ssTot;
+  calibA = a; calibB = b;
+
+  const unid = document.getElementById('calibUnid').value || 'x';
+  const r2color = r2 >= 0.99 ? 'var(--primary)' : r2 >= 0.95 ? 'var(--warning)' : 'var(--error)';
+  const r2tip = r2 >= 0.99 ? 'Excelente ajuste' : r2 >= 0.95 ? 'Ajuste aceitável' : 'Ajuste fraco — verifique os dados';
+
+  document.getElementById('resCalib').innerHTML = `
+    <strong>Equação da reta:</strong> y = <strong style="color:var(--primary)">${fBR(a,6)}</strong> · x + <strong style="color:var(--accent)">${fBR(b,6)}</strong><br>
+    <strong>R²:</strong> <span style="color:${r2color};font-size:1.1em">${fBR(r2,6)}</span> <span style="font-size:0.85em;color:var(--text-muted)">(${r2tip})</span><br>
+    <span style="font-size:0.82em;color:var(--text-muted)">n = ${n} pontos &nbsp;|&nbsp; unidade x: ${unid}</span>`;
+  document.getElementById('resCalib').style.display = 'block';
+  document.getElementById('calibInterp').style.display = 'block';
+
+  desenharCalib(pts, a, b, unid);
+}
+
+function desenharCalib(pts, a, b, unid) {
+  const wrap = document.getElementById('calibCanvasWrap');
+  wrap.style.display = 'block';
+  const canvas = document.getElementById('calibCanvas');
+  canvas.width = canvas.offsetWidth || 600;
+  canvas.height = 220;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {t:20, r:20, b:40, l:55};
+  ctx.clearRect(0,0,W,H);
+
+  const xs = pts.map(p=>p.x), ys = pts.map(p=>p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(Math.min(...ys), a*minX+b);
+  const maxY = Math.max(Math.max(...ys), a*maxX+b);
+  const rX = maxX-minX||1, rY = maxY-minY||1;
+
+  const toCanv = (x,y) => ({
+    cx: pad.l + (x-minX)/rX*(W-pad.l-pad.r),
+    cy: H - pad.b - (y-minY)/rY*(H-pad.t-pad.b)
+  });
+
+  // grid & axes
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const gridCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+  const axisCol = isDark ? '#aaa' : '#555';
+  const textCol = isDark ? '#ccc' : '#444';
+
+  ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+  for(let i=0;i<=4;i++){
+    const y = pad.t + i*(H-pad.t-pad.b)/4;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+  }
+
+  // regression line
+  const p0 = toCanv(minX, a*minX+b), p1 = toCanv(maxX, a*maxX+b);
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1565c0';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(p0.cx, p0.cy); ctx.lineTo(p1.cx, p1.cy); ctx.stroke();
+
+  // points
+  const dotCol = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#2e7d32';
+  pts.forEach(p => {
+    const {cx, cy} = toCanv(p.x, p.y);
+    ctx.fillStyle = dotCol;
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2); ctx.stroke();
+  });
+
+  // axis labels
+  ctx.fillStyle = textCol; ctx.font = '11px Verdana'; ctx.textAlign = 'center';
+  ctx.fillText(unid, W/2, H-4);
+  ctx.save(); ctx.translate(13, H/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Absorbância', 0, 0); ctx.restore();
+
+  // tick values
+  ctx.font = '10px Verdana'; ctx.textAlign = 'right';
+  for(let i=0;i<=4;i++){
+    const v = minY + i*rY/4;
+    const y = H - pad.b - i*(H-pad.t-pad.b)/4;
+    ctx.fillText(fBR(v,3), pad.l-4, y+3);
+  }
+  ctx.textAlign = 'center';
+  for(let i=0;i<=4;i++){
+    const v = minX + i*rX/4;
+    const x = pad.l + i*(W-pad.l-pad.r)/4;
+    ctx.fillText(fBR(v,3), x, H-pad.b+14);
+  }
+}
+
+function interpolarCalib() {
+  const y = parseFloat(document.getElementById('calibYinterp').value);
+  if (isNaN(y)) { alert('Insira um valor de absorbância.'); return; }
+  if (calibA === 0) { alert('Gere a curva primeiro.'); return; }
+  const x = (y - calibB) / calibA;
+  const unid = document.getElementById('calibUnid').value || '';
+  document.getElementById('resInterp').innerHTML =
+    `<strong>Concentração estimada:</strong> <span style="font-size:1.1em;color:var(--primary)">${fBR(x,6)} ${unid}</span>`;
+  document.getElementById('resInterp').style.display = 'block';
+}
+
+function limparCalib() {
+  document.getElementById('calibPoints').innerHTML = '';
+  document.getElementById('resCalib').style.display = 'none';
+  document.getElementById('calibCanvasWrap').style.display = 'none';
+  document.getElementById('calibInterp').style.display = 'none';
+  document.getElementById('resInterp').style.display = 'none';
+  document.getElementById('calibUnid').value = '';
+  calibCount = 0; calibA = 0; calibB = 0;
+  addCalibPoint(0, 0); addCalibPoint('',''); addCalibPoint('','');
+}
+
+// Pontos iniciais de exemplo
+addCalibPoint(0, 0);
+addCalibPoint(10, 0.12);
+addCalibPoint(20, 0.24);
+addCalibPoint(40, 0.48);
+addCalibPoint(80, 0.95);
+
+// ── GEL DE AGAROSE ─────────────────────────────────────────────────────────
+function calcularGel() {
+  if (!validarCampos(['gelPct','gelVol'])) return;
+  const pct = parseFloat(document.getElementById('gelPct').value);
+  const volRaw = parseFloat(document.getElementById('gelVol').value);
+  const volFator = parseFloat(document.getElementById('gelUnidVol').value);
+  const volML = volRaw * volFator;
+  const tampao = document.getElementById('gelTampao').value;
+  const corante = document.getElementById('gelCorante').value;
+
+  const massaG = (pct * volML) / 100;
+
+  // volume do corante
+  let coranteTexto = '';
+  if (corante !== 'Nenhum') {
+    if (corante.includes('0,5 µg/mL')) {
+      const vEtBr = (0.5 * volML) / 10000;
+      coranteTexto = `${fBR(vEtBr*1000,2)} µL de EtBr (10 mg/mL) — <span style="color:var(--error);font-weight:700">⚠ Mutagênico! Use EPI.</span>`;
+    } else {
+      const vCorante = volML / 10000;
+      coranteTexto = `${fBR(vCorante*1000,2)} µL de ${corante}`;
+    }
+  }
+
+  let tipoPct = '';
+  if (pct <= 0.8) tipoPct = 'DNA grande (>5 kb)';
+  else if (pct <= 1.2) tipoPct = 'DNA geral (500 pb–10 kb)';
+  else if (pct <= 2) tipoPct = 'Fragmentos médios (100–1000 pb)';
+  else tipoPct = 'Fragmentos pequenos (<500 pb)';
+
+  let html = `<div class="gel-result-grid">
+    <div class="gel-result-item"><span class="val">${fBR(massaG,4)} g</span><span class="lbl">Agarose a pesar</span></div>
+    <div class="gel-result-item"><span class="val">${fBR(volML,1)} mL</span><span class="lbl">Tampão ${tampao}</span></div>
+  </div>
+  <div class="result" style="margin-top:12px;">
+    <strong>Protocolo resumido:</strong><br>
+    1. Pesar <strong>${fBR(massaG,4)} g</strong> de agarose em Erlenmeyer<br>
+    2. Adicionar <strong>${fBR(volML,1)} mL</strong> de ${tampao}<br>
+    3. Fundir em micro-ondas (intervalos de 30 s) até dissolver completamente<br>
+    4. Resfriar a ~55–60 °C`;
+  if (corante !== 'Nenhum') {
+    html += `<br>5. Adicionar <strong>${coranteTexto}</strong> e homogeneizar<br>6. Verter na bandeja com pente e aguardar solidificação (~20–30 min)`;
+  } else {
+    html += `<br>5. Verter na bandeja com pente e aguardar solidificação (~20–30 min)`;
+  }
+  html += `<br><br><span style="font-size:0.82em;color:var(--text-muted)">Concentração ${pct}% → indicado para: <strong>${tipoPct}</strong></span></div>`;
+
+  document.getElementById('resGel').innerHTML = html;
+  document.getElementById('resGel').style.display = 'block';
+}
+
+function limparGel() {
+  ['gelPct','gelVol'].forEach(id => {
+    const el = document.getElementById(id); el.value = '';
+    el.classList.remove('error');
+    const e = document.getElementById('err-'+id); if(e) e.classList.remove('show');
+  });
+  document.getElementById('resGel').style.display = 'none';
+}
+
+// ── DILUIÇÃO SERIADA ───────────────────────────────────────────────────────
+function atualizarSerialFD() {
+  const t = document.getElementById('serialTipo').value;
+  document.getElementById('serialFDCustomWrap').style.display = t === 'custom' ? 'block' : 'none';
+}
+
+function calcularSerial() {
+  const c0 = parseFloat(document.getElementById('serialC0').value);
+  const unid = document.getElementById('serialUnid').value || '';
+  const tipo = document.getElementById('serialTipo').value;
+  const n = parseInt(document.getElementById('serialN').value);
+  const volTotal = parseFloat(document.getElementById('serialVol').value);
+
+  if (isNaN(c0) || c0 <= 0) { alert('Insira uma concentração inicial válida.'); return; }
+  if (isNaN(n) || n < 2 || n > 20) { alert('Número de diluições deve ser entre 2 e 20.'); return; }
+  if (isNaN(volTotal) || volTotal <= 0) { alert('Insira um volume por tubo válido.'); return; }
+
+  let fd;
+  if (tipo === 'custom') {
+    fd = parseFloat(document.getElementById('serialFDCustom').value);
+    if (isNaN(fd) || fd < 2) { alert('Fator de diluição personalizado deve ser ≥ 2.'); return; }
+  } else {
+    fd = parseFloat(tipo);
+  }
+
+  const vPipetar = volTotal / fd;
+  const vDiluente = volTotal - vPipetar;
+
+  let html = `<div style="font-size:0.85em;color:var(--text-muted);margin-bottom:10px;">
+    Fator: 1:${fBR(fd,1)} &nbsp;|&nbsp; V por tubo: ${fBR(volTotal,1)} µL &nbsp;|&nbsp; V a pipetar: <strong>${fBR(vPipetar,2)} µL</strong> &nbsp;|&nbsp; V diluente: <strong>${fBR(vDiluente,2)} µL</strong>
+  </div>
+  <table class="serial-table"><thead><tr>
+    <th>Tubo</th><th>Diluição</th><th>Concentração</th><th>V pipetar (µL)</th><th>V diluente (µL)</th>
+  </tr></thead><tbody>`;
+
+  html += `<tr style="background:var(--macro-bg)"><td><strong>Estoque</strong></td><td>—</td><td><strong>${fBR(c0,6)} ${unid}</strong></td><td>—</td><td>—</td></tr>`;
+
+  for (let i = 1; i <= n; i++) {
+    const conc = c0 / Math.pow(fd, i);
+    const dilStr = `1:${(Math.pow(fd,i)).toLocaleString('pt-BR')}`;
+    const isLast = i === n;
+    html += `<tr${isLast?' style="color:var(--text-muted)"':''}>
+      <td>T${i}</td>
+      <td>${dilStr}</td>
+      <td>${fBR(conc,8)} ${unid}</td>
+      <td>${fBR(vPipetar,2)}</td>
+      <td>${fBR(vDiluente,2)}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  html += `<p style="font-size:0.8em;color:var(--text-muted);margin-top:8px;">* T${n}: pipetar ${fBR(vPipetar,2)} µL do tubo anterior e descartar o excesso para manter o volume constante.</p>`;
+
+  document.getElementById('resSerial').innerHTML = html;
+  document.getElementById('resSerial').style.display = 'block';
+}
+
+function limparSerial() {
+  document.getElementById('serialC0').value = '';
+  document.getElementById('serialUnid').value = '';
+  document.getElementById('serialN').value = '6';
+  document.getElementById('serialVol').value = '1000';
+  document.getElementById('serialTipo').value = '2';
+  document.getElementById('serialFDCustomWrap').style.display = 'none';
+  document.getElementById('resSerial').style.display = 'none';
+}
+
+// ── MEIO CUSTOMIZADO ───────────────────────────────────────────────────────
+let custCount=0;
+function addCustRow(nome='',cEst='',cFinal='',unid='mM'){
+  const wrap=document.getElementById('custComponentes');
+  const row=document.createElement('div');
+  row.id='custrow'+custCount;
+  row.style.cssText='display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center;';
+  const id=custCount++;
+  const opts=['M','mM','µM','g/L','mg/L'].map(u=>`<option${u===unid?' selected':''}>${u}</option>`).join('');
+  row.innerHTML=`
+    <input type="text" placeholder="Componente" value="${nome}" style="padding:9px;" title="Nome do componente (ex: KNO₃)">
+    <input type="number" step="any" placeholder="C_est" value="${cEst}" style="padding:9px;" title="Concentração do estoque (ex: 1000 mM)">
+    <input type="number" step="any" placeholder="C_f" value="${cFinal}" style="padding:9px;" title="Concentração final desejada no meio (ex: 19 mM)">
+    <select style="padding:9px;" title="Unidade de concentração">${opts}</select>
+    <button class="remove-ion" onclick="removeOsmoRow('custrow${id}')" title="Remover">✕</button>`;
+  wrap.appendChild(row);
+}
+function calcularMeioCust(){
+  const vFinal=parseFloat(document.getElementById('custVfinal').value)*parseFloat(document.getElementById('custUfinal').value);
+  if(isNaN(vFinal)||vFinal<=0){alert('Informe o volume final.');return;}
+  const rows=document.querySelectorAll('[id^="custrow"]');
+  if(!rows.length){alert('Adicione pelo menos um componente.');return;}
+  const nome=document.getElementById('custNome').value||'Meio customizado';
+  const vFinalML=vFinal*1000;
+  const uFinalTxt=document.getElementById('custUfinal').options[document.getElementById('custUfinal').selectedIndex].text;
+
+  let html=`<div class="result">
+    <strong>${nome}</strong><br>
+    <span style="font-size:0.85em;color:var(--text-muted);">Volume final: ${fBR(vFinalML,2)} mL</span>
+    <table style="margin-top:10px"><thead><tr><th>Componente</th><th>C<sub>est</sub></th><th>C<sub>f</sub></th><th>V<sub>pipeta</sub> (mL)</th></tr></thead><tbody>`;
+  let erros=[];
+  rows.forEach(r=>{
+    const ins=r.querySelectorAll('input');
+    const sel=r.querySelector('select');
+    const comp=ins[0].value||'—';
+    const cEst=parseFloat(ins[1].value);
+    const cFinal=parseFloat(ins[2].value);
+    const unid=sel?sel.value:'mM';
+    if(isNaN(cEst)||cEst<=0){erros.push(`"${comp}": C_est inválida`);return;}
+    if(isNaN(cFinal)||cFinal<0){erros.push(`"${comp}": C_f inválida`);return;}
+    if(cFinal>cEst){erros.push(`"${comp}": C_f (${cFinal}) maior que C_est (${cEst})`);return;}
+    // V1 = (C2 * V2) / C1 → mesmas unidades, resultado em L depois *1000 = mL
+    const vPipetaL=(cFinal*vFinal)/cEst; // unidades cancelam pois ambas são a mesma
+    const vPipetaML=vPipetaL*1000;
+    html+=`<tr><td>${comp}</td><td>${fBR(cEst,4)} ${unid}</td><td>${fBR(cFinal,4)} ${unid}</td><td style="color:var(--primary);font-weight:700">${fBR(vPipetaML,4)}</td></tr>`;
+  });
+  if(erros.length){alert('Erros:\n'+erros.join('\n'));return;}
+  html+=`</tbody></table>
+    <p style="font-size:0.8em;color:var(--text-muted);margin-top:8px;">V<sub>pipeta</sub> calculado por C₁V₁ = C₂V₂, isolando V₁ = (C<sub>f</sub> × V<sub>final</sub>) / C<sub>est</sub>. Complete com água até ${fBR(vFinalML,2)} mL.</p>
+  </div>
+  <div class="button-group" style="margin-top:10px;">
+    <button class="secondary" onclick="exportarMeioCustCSV()">Exportar CSV</button>
+    <button class="secondary" onclick="exportarTabelaPDF('resMeioCust','${nome}')">Exportar PDF</button>
+  </div>`;
+  document.getElementById('resMeioCust').innerHTML=html;
+  document.getElementById('resMeioCust').style.display='block';
+  window._custData={nome,vFinal};
+}
+function limparMeioCust(){
+  document.getElementById('custComponentes').innerHTML='';
+  document.getElementById('resMeioCust').style.display='none';
+  document.getElementById('custNome').value='';
+  document.getElementById('custVfinal').value='';
+  custCount=0;
+  addCustRow('','','','mM'); addCustRow('','','','mM'); addCustRow('','','','mM');
+}
+addCustRow('KNO₃','1000','19','mM');
+addCustRow('NH₄NO₃','1000','20.6','mM');
+addCustRow('','','','mM');
+
+// ── EXPORTAÇÃO CSV / PDF ───────────────────────────────────────────────────
+function baixarArquivo(nome,conteudo,tipo){
+  const blob=new Blob([conteudo],{type:tipo});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=nome; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportarTabelaCSV(tbodyId,nomeArquivo){
+  const rows=document.querySelectorAll('#'+tbodyId+' tr');
+  let csv='';
+  rows.forEach(r=>{
+    const cells=[...r.querySelectorAll('td,th')];
+    csv+=cells.map(c=>'"'+c.innerText.replace(/"/g,'""')+'"').join(',')+'\n';
+  });
+  baixarArquivo(nomeArquivo+'.csv',csv,'text/csv;charset=utf-8;');
+}
+
+function exportarOsmoCSV(){
+  if(!window._osmoData)return;
+  let csv='"Soluto","Concentração (mM)","Coef. i","Contribuição (mOsm/L)"\n';
+  window._osmoData.linhas.forEach(l=>{
+    const cMM=l.c*l.fator;
+    csv+=`"${l.nome}","${fBR(cMM,4)}","${l.i}","${fBR(l.contrib,2)}"\n`;
+  });
+  csv+=`"TOTAL","","","${fBR(window._osmoData.total,1)}"\n`;
+  csv+=`"Classificação","${window._osmoData.classif}","",""\n`;
+  baixarArquivo('osmolaridade.csv',csv,'text/csv;charset=utf-8;');
+}
+
+
+function exportarSerialCSV(){
+  const rows=document.querySelectorAll('#resSerial table tr');
+  if(!rows.length)return;
+  let csv='';
+  rows.forEach(r=>{
+    csv+=[...r.querySelectorAll('td,th')].map(c=>'"'+c.innerText.replace(/"/g,'""')+'"').join(',')+'\n';
+  });
+  baixarArquivo('diluicao_seriada.csv',csv,'text/csv;charset=utf-8;');
+}
+
+function exportarMeioCustCSV(){
+  const rows=document.querySelectorAll('#resMeioCust table tr');
+  if(!rows.length)return;
+  let csv='';
+  rows.forEach(r=>{
+    csv+=[...r.querySelectorAll('td,th')].map(c=>'"'+c.innerText.replace(/"/g,'""')+'"').join(',')+'\n';
+  });
+  baixarArquivo('meio_customizado.csv',csv,'text/csv;charset=utf-8;');
+}
+
+function exportarTabelaPDF(containerId,titulo){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${titulo}</title>
+  <style>
+    body{font-family:Verdana,sans-serif;padding:24px;color:#222;font-size:13px;}
+    h1{color:#2e7d32;font-size:1.2em;margin-bottom:16px;border-bottom:2px solid #2e7d32;padding-bottom:8px;}
+    table{width:100%;border-collapse:collapse;margin-top:10px;}
+    th{background:#f1f8e9;color:#2e7d32;padding:8px 10px;text-align:left;border:1px solid #ccc;}
+    td{padding:8px 10px;border:1px solid #ddd;}
+    tr:nth-child(even){background:#fafafa;}
+    .unit-info{font-size:0.85em;color:#666;margin-top:8px;}
+    p{margin:6px 0;font-size:0.92em;}
+    strong{color:#2e7d32;}
+    @media print{button{display:none;}}
+  </style></head><body>
+  <h1>${titulo}</h1>
+  <p style="font-size:0.82em;color:#666;">Gerado em: ${new Date().toLocaleString('pt-BR')} — VegeTáFácil</p>
+  ${el.innerHTML}
+  <br><button onclick="window.print()" style="background:#2e7d32;color:#fff;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;font-weight:bold;">Imprimir / Salvar PDF</button>
+  </body></html>`);
+  w.document.close();
+}
+
+// ── GLOSSÁRIO ──────────────────────────────────────────────────────────────
+const glossario=[
+  {t:"M (Molar)",d:"Concentração em mol por litro. 1 M = 1 mol/L. Ex: NaCl 0,15 M = 0,15 mol por litro de solução."},
+  {t:"mM (Milimolar)",d:"1 mM = 0,001 M = 10⁻³ mol/L. Amplamente usado para macronutrientes em meios nutritivos."},
+  {t:"µM (Micromolar)",d:"1 µM = 10⁻⁶ mol/L. Usado para hormônios vegetais, vitaminas e compostos em traço."},
+  {t:"nM (Nanomolar)",d:"1 nM = 10⁻⁹ mol/L. Faixa de concentração de fatores de crescimento e reguladores muito potentes."},
+  {t:"µL (Microlitro)",d:"1 µL = 10⁻⁶ L = 0,001 mL. Unidade padrão de micropipetagem em biologia molecular."},
+  {t:"Massa molar (MM)",d:"Massa de 1 mol de substância, em g/mol. Calculada pela soma das massas atômicas de todos os átomos da fórmula molecular."},
+  {t:"Solução estoque",d:"Solução concentrada preparada previamente e armazenada. Alíquotas são diluídas no momento do uso, economizando tempo de pesagem e reduzindo erros."},
+  {t:"Osmolaridade",d:"Concentração total de solutos osmoticamente ativos, em mOsm/L. Células vegetais em cultura: ~300–400 mOsm/L. Protoplastos: ~500–600 mOsm/L."},
+  {t:"Osmose",d:"Movimento de água através de membrana semipermeável do meio hiposmótico para o hiperosmótico, buscando equilíbrio de potencial hídrico."},
+  {t:"Tonicidade",d:"Efeito de uma solução sobre o volume celular. Hipotônica: célula incha. Hipertônica: célula murcha (plasmólise). Isotônica: sem variação de volume."},
+  {t:"Plasmólise",d:"Retração do protoplasto da parede celular quando a célula vegetal é colocada em solução hipertônica. Reversível se a solução for trocada rapidamente."},
+  {t:"pH",d:"Escala logarítmica de acidez: pH = −log[H⁺]. Valores < 7 = ácido; > 7 = básico. Meios de cultura vegetais geralmente usam pH 5,7–5,8."},
+  {t:"pKa",d:"Valor de pH no qual metade da substância está na forma protonada e metade na forma desprotonada. Base para o cálculo de tampões via Henderson-Hasselbalch."},
+  {t:"Henderson-Hasselbalch",d:"Equação: pH = pKa + log([A⁻]/[HA]). Usada para calcular o pH de soluções tampão a partir da razão entre base conjugada e ácido fraco."},
+  {t:"Tampão (solução)",d:"Solução resistente a variações de pH, composta por ácido fraco e sua base conjugada. Exemplos: MES (pH 5,5–6,7), HEPES (pH 6,8–8,2), TRIS (pH 7,0–9,0)."},
+  {t:"Coef. de dissociação (i)",d:"Número de partículas iônicas geradas por molécula ao dissolver-se: NaCl = 2, CaCl₂ = 3, MgSO₄ = 2, sacarose = 1, manitol = 1."},
+  {t:"C₁V₁ = C₂V₂",d:"Lei de diluição: o produto concentração × volume é conservado. Usada para calcular o volume de estoque a pipetar ao preparar soluções diluídas."},
+  {t:"Fator de diluição (FD)",d:"Razão entre a concentração inicial e a concentração final. Ex: FD = 10 significa que a amostra foi diluída 10 vezes (1:10)."},
+  {t:"Diluição seriada",d:"Série de diluições sucessivas de fator constante. Cada tubo recebe um volume do tubo anterior diluído em diluente fresco. Usada em curvas dose-resposta e contagem microbiana."},
+  {t:"Regressão linear",d:"Ajuste de uma reta y = ax + b a um conjunto de pontos. O coeficiente R² indica a qualidade do ajuste (1,00 = perfeito; >0,99 = excelente para curvas analíticas)."},
+  {t:"R² (coeficiente de determinação)",d:"Fração da variância dos dados explicada pelo modelo. R² = 1 − (SS_res/SS_tot). Para curvas de calibração laboratorial, exige-se R² ≥ 0,99."},
+  {t:"Absorbância (DO)",d:"Medida da capacidade de uma solução em absorver luz a determinado comprimento de onda. A = −log(I/I₀). Proporcional à concentração pela Lei de Beer-Lambert."},
+  {t:"Lei de Beer-Lambert",d:"A = ε × l × c, onde ε = absortividade molar, l = caminho óptico (cm), c = concentração (mol/L). Estabelece a linearidade entre absorbância e concentração."},
+  {t:"Curva de calibração",d:"Conjunto de pontos padrão (concentração conhecida × sinal medido) usados para determinar concentrações desconhecidas de amostras pela equação da reta."},
+  {t:"Meio MS",d:"Murashige & Skoog (1962). Meio nutritivo completo mais utilizado em cultura de tecidos vegetais, com concentrações elevadas de macro e micronutrientes."},
+  {t:"Meio B5",d:"Gamborg et al. (1968). Menor concentração de amônio em relação ao MS. Indicado para suspensões celulares e cultura de protoplastos."},
+  {t:"Meio WPM",d:"Wood Plant Medium — Lloyd & McCown (1980). Formulado especificamente para plantas lenhosas, com menor concentração iônica total."},
+  {t:"Meio NN",d:"Nitsch & Nitsch (1969). Amplamente usado para cultura de anteras, pólen e embriogênese de microsporos."},
+  {t:"Autoclavagem",d:"Esterilização por calor úmido sob pressão: 121 °C, 1 atm de sobrepressão, 20 min. Método padrão para meios nutritivos, vidraria e soluções termoestáveis."},
+  {t:"Filtro-esterilização",d:"Esterilização por passagem em filtro de membrana 0,22 µm. Usado para compostos termolábeis como vitaminas, hormônios e antibióticos."},
+  {t:"ppm (partes por milhão)",d:"1 ppm = 1 mg/L (em solução aquosa diluída). Equivale a 1 µg/mL. Unidade comum para reguladores de crescimento em cultura de tecidos."},
+  {t:"Reguladores de crescimento",d:"Substâncias que controlam o desenvolvimento vegetal in vitro. Auxinas (AIA, ANA, AIB) promovem enraizamento; citocininas (BAP, 2-iP) promovem proliferação de brotos."},
+  {t:"Subcultivo",d:"Transferência de material vegetal in vitro para meio fresco. Necessário para manutenção das culturas, geralmente a cada 3–6 semanas."},
+  {t:"Gel de agarose",d:"Matriz polimérica usada em eletroforese para separar ácidos nucleicos por tamanho. Concentrações: 0,5–1% para DNA grande; 1,5–3% para fragmentos pequenos."},
+  {t:"TAE (tampão)",d:"Tris-Acetato-EDTA. Tampão para eletroforese de DNA. pH ~8,0. Boa resolução para fragmentos grandes; menor capacidade tamponante que TBE."},
+  {t:"TBE (tampão)",d:"Tris-Borato-EDTA. Tampão para eletroforese de DNA/RNA. Maior capacidade tamponante que TAE; preferido para corridas longas."},
+  {t:"EDTA",d:"Ácido etilenodiaminotetraacético. Agente quelante de cátions divalentes (Ca²⁺, Mg²⁺). Usado em tampões (TAE, TBE) para inibir DNases."},
+  {t:"Pipeta graduada",d:"Vidraria calibrada para medir volumes variáveis de líquido. Micropipetas cobrem 0,1–1000 µL; pipetas volumétricas são mais precisas para volumes fixos."},
+  {t:"Balança analítica",d:"Balança com resolução de 0,0001 g (0,1 mg). Essencial para pesagem de reagentes em escala miligrama. Requer nivelamento e calibração periódica."},
+  {t:"Câmara de fluxo laminar",d:"Equipamento que fornece ambiente asséptico por fluxo de ar filtrado em HEPA. Essencial para manipulação de meios e explantes em cultura de tecidos."}
+];
+function buildGlossario(){
+  const g=document.getElementById('glossGrid');
+  glossario.forEach(item=>{
+    g.innerHTML+=`<div class="gloss-card"><div class="gloss-term">${item.t}</div><div class="gloss-def">${item.d}</div></div>`;
+  });
+}
+buildGlossario();
+</script>
+</body>
+</html>
